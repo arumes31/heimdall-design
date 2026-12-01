@@ -75,13 +75,16 @@
   // Icons can be set by any dashboard user, so strip anything that could run
   // script once the SVG is part of the live page (handlers, scripts, embeds,
   // javascript: links and animations that rewrite href/on* attributes).
-  const SVG_BLOCKED_TAGS = ['script', 'foreignobject', 'iframe', 'embed', 'object', 'handler', 'listener'];
+  // <style> is blocked because inlined SVG styles apply to the whole page.
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const SVG_BLOCKED_TAGS = ['script', 'foreignobject', 'iframe', 'embed', 'object', 'handler', 'listener', 'style'];
   const SVG_ANIM_TAGS = ['animate', 'set', 'animatemotion', 'animatetransform'];
 
   function sanitizeSvg(svg) {
     svg.querySelectorAll('*').forEach(el => {
       const tag = el.localName.toLowerCase();
-      if (SVG_BLOCKED_TAGS.includes(tag)) { el.remove(); return; }
+      // Non-SVG namespaces (e.g. XHTML <base>, <meta>, <form>) become live HTML elements once imported.
+      if (el.namespaceURI !== SVG_NS || SVG_BLOCKED_TAGS.includes(tag)) { el.remove(); return; }
       if (SVG_ANIM_TAGS.includes(tag)) {
         const target = (el.getAttribute('attributeName') || '').toLowerCase();
         if (target.startsWith('on') || target.endsWith('href')) { el.remove(); return; }
@@ -106,8 +109,9 @@
         const parser = new DOMParser();
         const xml = parser.parseFromString(data, 'image/svg+xml');
         if (xml.querySelector('parsererror')) return;
-        const svg = xml.querySelector('svg');
-        if (svg) {
+        const svg = xml.documentElement;
+        // Icons styled via <style> stay as <img>: the block can't be inlined safely and stripping it would blank them.
+        if (svg.localName === 'svg' && svg.namespaceURI === SVG_NS && !svg.getElementsByTagNameNS(SVG_NS, 'style').length) {
           sanitizeSvg(svg);
           if (img.id) svg.id = img.id;
           if (img.className) svg.classList.add(...img.className.split(' '));
