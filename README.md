@@ -13,7 +13,7 @@ Transform your Heimdall dashboard into a state-of-the-art interface! This versio
 5.  **💎 Glassmorphic Ripple Effects**: Rich tactile response when clicking any dashboard card.
 6.  **📈 Self-Host Ping Monitors**: Real-time connectivity dots that indicate the status of your services. Opt-in via the **Status Probes** toggle in the 🎨 panel (off by default): when enabled, each viewer's browser sends a `HEAD` request to every service origin's `/favicon.ico` once a minute (deep links are never requested).
 7.  **🌸 Ambient Particles & Auroras**: Togglable flowing background effects for a premium "living" dashboard feel.
-8.  **✨ Animated SVG Engine**: Automatically inlines icons to enable internal path animations (spinning gears, pulsing hearts, etc.). Inlined icons are sanitised first (scripts, `on*` event handlers, `<foreignObject>` and `javascript:` links are stripped).
+8.  **✨ Animated SVG Engine**: Automatically inlines icons to enable internal path animations (spinning gears, pulsing hearts, etc.). Inlined icons are sanitised first (scripts, `on*` event handlers, `<foreignObject>`, `<style>`, non-SVG elements and `javascript:` links are stripped).
 9.  **🔍 Spotlight Search (Cmd/Ctrl+K)**: Instant quick launcher overlay to filter and jump to any app card by name or description with keyboard navigation (`Esc` to dismiss).
 10. **🕒 Live Clock & Date**: Clean header clock and date widget with continuous updates.
 11. **🧘 Zen Mode**: Minimalist icon-only mode togglable in settings for an uncluttered overview.
