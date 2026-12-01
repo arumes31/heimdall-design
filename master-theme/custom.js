@@ -109,8 +109,9 @@
         const parser = new DOMParser();
         const xml = parser.parseFromString(data, 'image/svg+xml');
         if (xml.querySelector('parsererror')) return;
-        const svg = xml.querySelector('svg');
-        if (svg && svg.namespaceURI === SVG_NS) {
+        const svg = xml.documentElement;
+        // Icons styled via <style> stay as <img>: the block can't be inlined safely and stripping it would blank them.
+        if (svg.localName === 'svg' && svg.namespaceURI === SVG_NS && !svg.getElementsByTagNameNS(SVG_NS, 'style').length) {
           sanitizeSvg(svg);
           if (img.id) svg.id = img.id;
           if (img.className) svg.classList.add(...img.className.split(' '));
