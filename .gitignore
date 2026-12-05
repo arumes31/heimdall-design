@@ -30,3 +30,6 @@ desktop.ini
 .env.local
 dist/
 build/
+
+# --- graphify (code knowledge graph output) ---
+graphify-out/
