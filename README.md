@@ -1,10 +1,42 @@
-# 🎨 HEIMDALL MASTER ENGINE v2.6
+# Heimdall Design
 
-Transform your Heimdall dashboard into a state-of-the-art interface! This version introduces a clean, premium dashboard redesign containing **60 highly-polished built-in themes** toggleable instantly on-the-fly.
+**Switch between 60 themes on your existing Heimdall dashboard.** The theme pack
+adds a palette picker, keyboard search and optional layout effects without
+replacing the Heimdall service.
 
----
+## Before and after
 
-## 🌟 Advanced Injected Features
+The same six placeholder cards, rendered locally without connecting to a Heimdall server:
+
+| Base fixture | With the theme pack |
+| --- | --- |
+| ![Six sample dashboard links before loading the theme](.github/assets/preview-before.webp) | ![The same sample dashboard with Tokyo Midnight, clock, and palette control](.github/assets/preview-after.webp) |
+
+This preview uses the repository CSS and JavaScript with synthetic dashboard
+markup. It illustrates styling, not confirmed compatibility with a specific
+Heimdall release. [Regenerate the fixture preview](.github/assets/scripts/preview.sh)
+with Chromium and ffmpeg from a checkout.
+
+## Quick start
+
+1. Confirm your dashboard has **Settings → Advanced → Custom CSS** and
+   **Custom JavaScript**. Save a copy of the current values before replacing them.
+2. Paste [custom.css](master-theme/custom.css) into **Custom CSS** and
+   [custom.js](master-theme/custom.js) into **Custom JavaScript**. Save and reload.
+3. Open the palette button and try a theme. To undo the change, restore the saved
+   values (or clear both fields) and reload.
+
+## Compatibility
+
+This add-on targets the [LinuxServer Heimdall dashboard](https://docs.linuxserver.io/images/docker-heimdall/)
+and its classic `.appheader` and `#sortable .item` layout. It is not a stand-alone
+container and does not target other dashboards. The project does not publish an
+upstream version support matrix. Test on a disposable or staging dashboard
+first if your version or another theme changes the page structure.
+Status Probes are off by default; leave them off if you do not want each
+viewer’s browser to contact card origins.
+
+## Features
 
 1.  **🎛️ Ultra-Compact Smart Sizing**: Redesigned from the ground up to be even more space-efficient than the native Heimdall view. Fits up to 14 widgets per row on desktop while automatically expanding for detailed metrics.
 2.  **🐍 Precision Snake Borders**: A high-end animated border effect that features a sharp glowing line traveling around the perimeter of your app cards on hover.
@@ -21,20 +53,7 @@ Transform your Heimdall dashboard into a state-of-the-art interface! This versio
 
 No third-party resources are loaded: the theme uses the dashboard's own fonts and makes no requests to external font CDNs.
 
----
-
-## 🚀 How to Apply
-
-1. Open your **Heimdall Dashboard**.
-2. Click the **Settings** icon (⚙️).
-3. Scroll to **Advanced**.
-4. Copy and paste **[custom.css](master-theme/custom.css)** into **Custom CSS**.
-5. Copy and paste **[custom.js](master-theme/custom.js)** into **Custom JavaScript**.
-6. Click **Save**!
-
----
-
-## 🎨 Featured Themes (60 Total)
+## Featured themes
 
 1.  **🌌 Tokyo Midnight**: Deep indigo glass with electric accents.
 2.  **📐 Swiss Brutalism**: High-contrast black and white.
@@ -46,4 +65,4 @@ No third-party resources are loaded: the theme uses the dashboard's own fonts an
 8.  **🌑 One Dark**: Refined syntax-style dark theme.
 9.  **🍋 Cyber Lime**: High-energy neon green on obsidian.
 10. **🥊 Cyber Red**: Intense red-line hacker aesthetic.
-*...and 50 other premium profiles included!*
+*...and 50 other profiles included!*
