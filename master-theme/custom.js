@@ -72,10 +72,9 @@
   }
 
   // --- 1.2 SVG Inlining Engine ---
-  // Icons can be set by any dashboard user, so strip anything that could run
-  // script once the SVG is part of the live page (handlers, scripts, embeds,
-  // javascript: links and animations that rewrite href/on* attributes).
-  // <style> is blocked because inlined SVG styles apply to the whole page.
+  // Never import dashboard-user or remote SVG markup into the page. Operators
+  // can opt in only reviewed, operator-controlled static assets by exact path.
+  const AUDITED_INLINE_ICON_PATHS = new Set([]);
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const SVG_BLOCKED_TAGS = ['script', 'foreignobject', 'iframe', 'embed', 'object', 'handler', 'listener', 'style'];
   const SVG_ANIM_TAGS = ['animate', 'set', 'animatemotion', 'animatetransform'];
@@ -87,14 +86,16 @@
       if (el.namespaceURI !== SVG_NS || SVG_BLOCKED_TAGS.includes(tag)) { el.remove(); return; }
       if (SVG_ANIM_TAGS.includes(tag)) {
         const target = (el.getAttribute('attributeName') || '').toLowerCase();
-        if (target.startsWith('on') || target.endsWith('href')) { el.remove(); return; }
+        if (target.startsWith('on') || target.endsWith('href') || target === 'style') { el.remove(); return; }
       }
     });
     [svg, ...svg.querySelectorAll('*')].forEach(el => {
       [...el.attributes].forEach(attr => {
         const name = attr.name.toLowerCase();
-        const value = attr.value.replace(/[\s\u0000-\u001f]/g, '').toLowerCase();
-        if (name.startsWith('on') || (name.endsWith('href') && /^(javascript|data|vbscript):/.test(value))) {
+        const value = attr.value.trim();
+        const externalRef = name.endsWith('href') && !/^#[\w.:-]+$/.test(value);
+        const externalPaint = /url\s*\(/i.test(value) && !/^url\(\s*#[\w.:-]+\s*\)$/i.test(value);
+        if (name.startsWith('on') || name === 'style' || name === 'xml:base' || externalRef || externalPaint) {
           el.removeAttribute(attr.name);
         }
       });
@@ -103,9 +104,21 @@
   }
 
   function inlineSvgIcons() {
+    if (!AUDITED_INLINE_ICON_PATHS.size) return;
     const images = document.querySelectorAll('#sortable .item img[src$=".svg"]');
     images.forEach(img => {
-      fetch(img.src).then(r => r.text()).then(data => {
+      let icon;
+      try { icon = new URL(img.src, document.baseURI); } catch { return; }
+      if (!['https:', 'http:'].includes(icon.protocol) || icon.origin !== window.location.origin ||
+          icon.username || icon.password || icon.search || icon.hash ||
+          !AUDITED_INLINE_ICON_PATHS.has(icon.pathname)) return;
+      fetch(icon.href, { credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' })
+        .then(response => {
+          if (!response.ok || response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'image/svg+xml') {
+            throw new Error('Rejected SVG response');
+          }
+          return response.text();
+        }).then(data => {
         const parser = new DOMParser();
         const xml = parser.parseFromString(data, 'image/svg+xml');
         if (xml.querySelector('parsererror')) return;
@@ -157,7 +170,7 @@
   }
   updateClock(); setInterval(updateClock, 1000);
 
-  // --- 4. Latency Monitors (Multi-Probe Engine) ---
+  // --- 4. Latency Monitors (Opt-in HEAD Probes) ---
   // Opt-in: probes run from every viewer's browser, so they only touch the
   // service origin's favicon (never the configured deep link, which may
   // trigger actions on GET).
@@ -190,22 +203,19 @@
           dot.title = status === 'online' ? "Service Reachable" : "Service Offline or Restricted";
         };
 
-        const probe = (url) => fetch(url, { method: 'HEAD', mode: 'no-cors', cache: 'no-store', signal: controller.signal, referrerPolicy: 'no-referrer' });
-
         let origin;
-        try { origin = new URL(link.href).origin; } catch(e) { setStatus('offline'); return; }
+        try {
+          const url = new URL(link.href);
+          if (!['https:', 'http:'].includes(url.protocol)) { setStatus('offline'); return; }
+          origin = url.origin;
+        } catch { setStatus('offline'); return; }
 
-        // Phase 1: HEAD request to the origin's favicon (Often lacks strict CORP/CORS)
-        probe(origin + '/favicon.ico')
-        .then(() => setStatus('online'))
-        .catch(() => {
-          // Phase 2: Legacy Image Probe (Most permissive cross-origin method)
-          const img = new Image();
-          img.referrerPolicy = 'no-referrer';
-          img.onload = () => setStatus('online');
-          img.onerror = () => setStatus('offline');
-          img.src = origin + '/favicon.ico?v=' + Date.now();
-        });
+        fetch(origin + '/favicon.ico', {
+          method: 'HEAD', mode: 'no-cors', cache: 'no-store', credentials: 'omit',
+          redirect: 'error', signal: controller.signal, referrerPolicy: 'no-referrer',
+        })
+          .then(() => setStatus('online'))
+          .catch(() => setStatus('offline'));
       }
     });
   }
@@ -312,7 +322,7 @@
   addToggle('Ambient Auroras', 'auroras', true);
   addToggle('Smart Sizing', 'dynamic-sizing', true);
   addToggle('Animated Particles', 'particles', false, (v) => v ? initParticles() : destroyParticles());
-  addToggle('Animated Icons', 'animated-icons', true, (v) => v && inlineSvgIcons());
+  if (AUDITED_INLINE_ICON_PATHS.size) addToggle('Animated Icons', 'animated-icons', false, (v) => v && inlineSvgIcons());
   addToggle('Animated Borders', 'animated-borders', false);
   addToggle('Health Pulse', 'health-pulse', true);
   // Run every 60 seconds for live health updates (opt-in, see section 4)
