@@ -43,15 +43,15 @@ viewer’s browser to contact card origins.
 3.  **💓 Health Pulse Status**: Service-aware animation. Any card detected as offline will automatically pulse with a soft red warning glow.
 4.  **🎨 60 Injected Themes**: Includes popular styles like Tokyo Midnight, Catppuccin, Nord, Rose Pine, Dracula Pro, and many more.
 5.  **💎 Glassmorphic Ripple Effects**: Rich tactile response when clicking any dashboard card.
-6.  **📈 Self-Host Ping Monitors**: Real-time connectivity dots that indicate the status of your services. Opt-in via the **Status Probes** toggle in the 🎨 panel (off by default): when enabled, each viewer's browser sends a `HEAD` request to every service origin's `/favicon.ico` once a minute (deep links are never requested).
+6.  **📈 Self-Host Ping Monitors**: Real-time connectivity dots that indicate the status of your services. Opt-in via the **Status Probes** toggle in the 🎨 panel (off by default): when enabled, each viewer's browser sends a `HEAD` request to each service origin's `/favicon.ico` once a minute, without sending cookies or following redirects. Deep links are never requested. A failed or restricted probe does not establish that the service is down.
 7.  **🌸 Ambient Particles & Auroras**: Togglable flowing background effects for a premium "living" dashboard feel.
-8.  **✨ Animated SVG Engine**: Automatically inlines icons to enable internal path animations (spinning gears, pulsing hearts, etc.). Inlined icons are sanitised first (scripts, `on*` event handlers, `<foreignObject>`, `<style>`, non-SVG elements and `javascript:` links are stripped).
+8.  **✨ Animated SVG Engine**: SVG icons remain ordinary images by default. To enable internal animations for reviewed static assets, an operator can add exact same-origin paths to `AUDITED_INLINE_ICON_PATHS` in `custom.js` and switch on **Animated Icons**. Do not list user-uploaded or writable assets. Redirects, remote icons and non-SVG responses are rejected.
 9.  **🔍 Spotlight Search (Cmd/Ctrl+K)**: Instant quick launcher overlay to filter and jump to any app card by name or description with keyboard navigation (`Esc` to dismiss).
 10. **🕒 Live Clock & Date**: Clean header clock and date widget with continuous updates.
 11. **🧘 Zen Mode**: Minimalist icon-only mode togglable in settings for an uncluttered overview.
 12. **🔄 Auto-Refresh**: Optional hourly dashboard reload timer to keep service state indicators current.
 
-No third-party resources are loaded: the theme uses the dashboard's own fonts and makes no requests to external font CDNs.
+The theme does not load external fonts or inline remote SVG files. If you enable Status Probes, linked service origins still receive requests from the viewer's browser.
 
 ## Featured themes
 
